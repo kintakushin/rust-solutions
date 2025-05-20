@@ -1,7 +1,15 @@
 [package]
 name = "catx"
 version = "0.1.0"
-edition = "2025"
+edition = "2024"
+description = "A clone of the Unix cat command"
+license = "MIT"
+repository = "https://github.com/kintakushin/rust-solutions/tree/618ba631467aa1fb14a30de89069592003d436e0/catx"
+homepage = "https://github.com/kintakushin/rust-solutions/tree/618ba631467aa1fb14a30de89069592003d436e0/catx"
+
+[[bin]]
+name = "catx"
+path = "src/main.rs"
 
 [dependencies]
 anyhow = "1.0.98"
