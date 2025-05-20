@@ -1,0 +1,1 @@
+/Users/shinserizawa/school\ relations/3年/システムプログラミングI/rust_ws/rust-solutions/catr/target/debug/libcatr.rlib: /Users/shinserizawa/school\ relations/3年/システムプログラミングI/rust_ws/rust-solutions/catr/src/lib.rs
