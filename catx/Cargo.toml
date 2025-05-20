@@ -7,10 +7,6 @@ license = "MIT"
 repository = "https://github.com/kintakushin/rust-solutions/tree/618ba631467aa1fb14a30de89069592003d436e0/catx"
 homepage = "https://github.com/kintakushin/rust-solutions/tree/618ba631467aa1fb14a30de89069592003d436e0/catx"
 
-[[bin]]
-name = "catx"
-path = "src/main.rs"
-
 [dependencies]
 anyhow = "1.0.98"
 clap = "2.33"
