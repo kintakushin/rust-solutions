@@ -1,5 +1,0 @@
-/Users/shinserizawa/school relations/3年/システムプログラミングI/rust_ws/rust-solutions/nth/target/debug/deps/nth-e2ddbd969c8dd259: src/main.rs
-
-/Users/shinserizawa/school relations/3年/システムプログラミングI/rust_ws/rust-solutions/nth/target/debug/deps/nth-e2ddbd969c8dd259.d: src/main.rs
-
-src/main.rs:

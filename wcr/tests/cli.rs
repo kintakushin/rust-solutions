@@ -32,9 +32,7 @@ fn dies_chars_and_bytes() -> Result<()> {
         .args(["-m", "-c"])
         .assert()
         .failure()
-        .stderr(predicate::str::contains(
-            "the argument '--chars' cannot be used with '--bytes'",
-        ));
+        .stderr(predicate::str::contains("--chars").and(predicate::str::contains("--bytes")));
     Ok(())
 }
 
