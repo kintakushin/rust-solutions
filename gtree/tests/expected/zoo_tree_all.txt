@@ -1,0 +1,18 @@
+/tmp/zoo
+├── .fish
+│   ├── swordfish
+│   └── tuna
+├── .gitignore
+├── bird
+│   ├── condor
+│   └── hawk
+│       ├── eagle
+│       └── harrier
+├── canis
+│   ├── lupus
+│   │   ├── albus
+│   │   └── arabs
+│   └── lycaon
+└── lion
+
+5 directories, 10 files

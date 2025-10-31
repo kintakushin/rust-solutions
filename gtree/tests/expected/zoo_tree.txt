@@ -1,0 +1,14 @@
+/tmp/zoo
+├── bird
+│   ├── condor
+│   └── hawk
+│       ├── eagle
+│       └── harrier
+├── canis
+│   ├── lupus
+│   │   ├── albus
+│   │   └── arabs
+│   └── lycaon
+└── lion
+
+4 directories, 7 files

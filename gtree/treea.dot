@@ -1,0 +1,34 @@
+digraph G {
+  rankdir=LR;
+  n0 [label="zoo"];
+  n0 -> n1;
+  n1 [label=".fish"];
+  n1 -> n2;
+  n2 [label="swordfish"];
+  n1 -> n3;
+  n3 [label="tuna"];
+  n0 -> n4;
+  n4 [label=".gitignore"];
+  n0 -> n5;
+  n5 [label="bird"];
+  n5 -> n6;
+  n6 [label="condor"];
+  n5 -> n7;
+  n7 [label="hawk"];
+  n7 -> n8;
+  n8 [label="eagle"];
+  n7 -> n9;
+  n9 [label="harrier"];
+  n0 -> n10;
+  n10 [label="canis"];
+  n10 -> n11;
+  n11 [label="lupus"];
+  n11 -> n12;
+  n12 [label="albus"];
+  n11 -> n13;
+  n13 [label="arabs"];
+  n10 -> n14;
+  n14 [label="lycaon"];
+  n0 -> n15;
+  n15 [label="lion"];
+}

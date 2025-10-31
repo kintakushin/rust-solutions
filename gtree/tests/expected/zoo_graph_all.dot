@@ -1,0 +1,18 @@
+digraph G {
+  rankdir=LR;
+  ".fish" -> "swordfish";
+  ".fish" -> "tuna";
+  "bird" -> "condor";
+  "bird" -> "hawk";
+  "canis" -> "lupus";
+  "canis" -> "lycaon";
+  "hawk" -> "eagle";
+  "hawk" -> "harrier";
+  "lupus" -> "albus";
+  "lupus" -> "arabs";
+  "zoo" -> ".fish";
+  "zoo" -> ".gitignore";
+  "zoo" -> "bird";
+  "zoo" -> "canis";
+  "zoo" -> "lion";
+}

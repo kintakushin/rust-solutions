@@ -1,0 +1,14 @@
+digraph G {
+  rankdir=LR;
+  "bird" -> "condor";
+  "bird" -> "hawk";
+  "canis" -> "lupus";
+  "canis" -> "lycaon";
+  "hawk" -> "eagle";
+  "hawk" -> "harrier";
+  "lupus" -> "albus";
+  "lupus" -> "arabs";
+  "zoo" -> "bird";
+  "zoo" -> "canis";
+  "zoo" -> "lion";
+}
