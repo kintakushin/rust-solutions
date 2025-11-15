@@ -1,5 +1,6 @@
 use crate::Extract::*;
 use clap::{App, Arg};
+use regex::Regex;
 use std::{
     error::Error,
     fs::File,
@@ -7,7 +8,6 @@ use std::{
     num::NonZeroUsize,
     ops::Range,
 };
-use regex::Regex;
 use csv::{ReaderBuilder, StringRecord, WriterBuilder};
 
 type MyResult<T> = Result<T, Box<dyn Error>>;
@@ -27,45 +27,6 @@ pub struct Config {
     extract: Extract,
 }
 
-fn parse_index(input: &str) -> Result<usize, String> {
-    let value_error = || format!("illegal list value: \"{}\"", input);
-    input
-        .starts_with("+")
-        .then(|| Err(value_error()))
-        .unwrap_or_else(|| {
-            input
-                .parse::<NonZeroUsize>()
-                .map(|n| usize::from(n) - 1)
-                .map_err(|_| value_error())
-        })
-}
-
-fn parse_pos(range: &str) -> MyResult<PositionList> {
-    let range_re = Regex::new(r"^(\d+)-(\d+)$").unwrap();
-    range
-        .split(",")
-        .into_iter()
-        .map(|val| {
-            parse_index(val).map(|n| n..n + 1).or_else(|e| {
-                range_re.captures(val).ok_or(e).and_then(|captures| {
-                    let n1 = parse_index(&captures[1])?;
-                    let n2 = parse_index(&captures[2])?;
-                    if n1 >= n2 {
-                        return Err(format!(
-                            "First number in range({}) \
-                            must be lower than second number ({})",
-                            n1 + 1,
-                            n2 + 1
-                        ));
-                    }
-                    Ok(n1..n2 + 1)
-                })
-            })
-        })
-        .collect::<Result<_, _>>()
-        .map_err(From::from)
-}
-
 pub fn get_args() -> MyResult<Config> {
     let matches = App::new("cutr")
         .version("0.1.0")
@@ -75,8 +36,8 @@ pub fn get_args() -> MyResult<Config> {
             Arg::with_name("files")
                 .value_name("FILE")
                 .help("Input file(s)")
-                .default_value("-")
-                .multiple(true),
+                .multiple(true)
+                .default_value("-"),
         )
         .arg(
             Arg::with_name("delimiter")
@@ -105,7 +66,7 @@ pub fn get_args() -> MyResult<Config> {
         .arg(
             Arg::with_name("chars")
                 .value_name("CHARS")
-                .short("p")
+                .short("c")
                 .long("chars")
                 .help("Selected characters")
                 .conflicts_with_all(&["fields", "bytes"]),
@@ -132,7 +93,10 @@ pub fn get_args() -> MyResult<Config> {
         } else if let Some(char_pos) = chars {
             Chars(char_pos)
         } else {
-            return Err(From::from("Must have --fields, --bytes, or --chars"));
+            return Err(From::from(
+                "the following required arguments were not provided:\n  \
+                <--fields <FIELDS>|--bytes <BYTES>|--chars <CHARS>>"
+            ));
         };
 
         Ok(Config {
@@ -158,9 +122,9 @@ fn extract_chars(line: &str, char_pos: &[Range<usize>]) -> String {
         .collect()
 }
 
-fn extract_bytes(line: &str, bytes_pos: &[Range<usize>]) -> String {
+fn extract_bytes(line: &str, byte_pos: &[Range<usize>]) -> String {
     let bytes = line.as_bytes();
-    let selected: Vec<_> = bytes_pos
+    let selected: Vec<_> = byte_pos
         .iter()
         .cloned()
         .flat_map(|range| range.filter_map(|i| bytes.get(i)).copied())
@@ -168,20 +132,21 @@ fn extract_bytes(line: &str, bytes_pos: &[Range<usize>]) -> String {
     String::from_utf8_lossy(&selected).into_owned()
 }
 
-fn extract_fields<'a>(
-    record: &'a StringRecord,
-    field_pos: &[Range<usize>],
-) -> Vec<&'a str> {
+fn extract_fields(
+    record: &StringRecord,
+    field_pos: &[Range<usize>]
+) -> Vec<String> {
     field_pos
         .iter()
         .cloned()
         .flat_map(|range| range.filter_map(|i| record.get(i)))
+        .map(String::from)
         .collect()
 }
 
 pub fn run(config: Config) -> MyResult<()> {
     for filename in &config.files {
-        match open(&filename) {
+        match open(filename) {
             Err(err) => eprintln!("{}: {}", filename, err),
             Ok(file) => match &config.extract {
                 Fields(field_pos) => {
@@ -215,4 +180,212 @@ pub fn run(config: Config) -> MyResult<()> {
         }
     }
     Ok(())
+}
+
+fn parse_index(input: &str) -> Result<usize, String> {
+    let value_error = || format!("illegal list value: \"{}\"", input);
+    input
+        .starts_with("+")
+        .then(|| Err(value_error()))
+        .unwrap_or_else(|| {
+            input
+                .parse::<NonZeroUsize>()
+                .map(|n| usize::from(n) - 1)
+                .map_err(|_| value_error())
+        })
+}
+
+fn parse_pos(range: &str) -> MyResult<PositionList> {
+    let range_re = Regex::new(r"^(\d+)-(\d+)$").unwrap();
+    range
+        .split(',')
+        .into_iter()
+        .map(|val| {
+            parse_index(val).map(|n| n..n + 1).or_else(|e| {
+                range_re.captures(val).ok_or(e).and_then(|captures| {
+                    let n1 = parse_index(&captures[1])?;
+                    let n2 = parse_index(&captures[2])?;
+                    if n1 >= n2 {
+                        return Err(format!(
+                            "First number in range ({}) \
+                            must be lower than second number ({})",
+                            n1 + 1,
+                            n2 + 1
+                        ));
+                    }
+                    Ok(n1..n2 + 1)
+                })
+            })
+        })
+        .collect::<Result<_, _>>()
+        .map_err(From::from)
+}
+
+#[cfg(test)]
+mod unit_tests {
+    use super::{parse_pos, extract_chars, extract_bytes, extract_fields};
+    use csv::StringRecord;
+
+    #[test]
+    fn test_parse_pos() {
+        // 空文字はエラー
+        assert!(parse_pos("").is_err());
+
+        // ゼロはエラー
+        let res = parse_pos("0");
+        assert!(res.is_err());
+        assert_eq!(res.unwrap_err().to_string(), "illegal list value: \"0\"",);
+
+        let res = parse_pos("0-1");
+        assert!(res.is_err());
+        assert_eq!(res.unwrap_err().to_string(), "illegal list value: \"0\"",);
+
+        // 数字の前に「+」が付く場合はエラー
+        let res = parse_pos("+1");
+        assert!(res.is_err());
+        assert_eq!(
+            res.unwrap_err().to_string(),
+            "illegal list value: \"+1\"",
+        );
+
+        let res = parse_pos("+1-2");
+        assert!(res.is_err());
+        assert_eq!(
+            res.unwrap_err().to_string(),
+            "illegal list value: \"+1-2\"",
+        );
+
+        let res = parse_pos("1-+2");
+        assert!(res.is_err());
+        assert_eq!(
+            res.unwrap_err().to_string(),
+            "illegal list value: \"1-+2\"",
+        );
+
+        // 数字以外はエラー
+        let res = parse_pos("a");
+        assert!(res.is_err());
+        assert_eq!(res.unwrap_err().to_string(), "illegal list value: \"a\"",);
+
+        let res = parse_pos("1,a");
+        assert!(res.is_err());
+        assert_eq!(res.unwrap_err().to_string(), "illegal list value: \"a\"",);
+
+        let res = parse_pos("1-a");
+        assert!(res.is_err());
+        assert_eq!(
+            res.unwrap_err().to_string(),
+            "illegal list value: \"1-a\"",
+        );
+
+        let res = parse_pos("a-1");
+        assert!(res.is_err());
+        assert_eq!(
+            res.unwrap_err().to_string(),
+            "illegal list value: \"a-1\"",
+        );
+
+        // エラーになる範囲
+        let res = parse_pos("-");
+        assert!(res.is_err());
+
+        let res = parse_pos(",");
+        assert!(res.is_err());
+
+        let res = parse_pos("1,");
+        assert!(res.is_err());
+
+        let res = parse_pos("1-");
+        assert!(res.is_err());
+
+        let res = parse_pos("1-1-1");
+        assert!(res.is_err());
+
+        let res = parse_pos("1-1-a");
+        assert!(res.is_err());
+
+        // 最初の数字は２番目より小さい必要がある
+        let res = parse_pos("1-1");
+        assert!(res.is_err());
+        assert_eq!(
+            res.unwrap_err().to_string(),
+            "First number in range (1) must be lower than second number (1)",
+        );
+
+        let res = parse_pos("2-1");
+        assert!(res.is_err());
+        assert_eq!(
+            res.unwrap_err().to_string(),
+            "First number in range (2) must be lower than second number (1)",
+        );
+
+        // 以下のケースは受け入れられる
+        let res = parse_pos("1");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![0..1]);
+
+        let res = parse_pos("01");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![0..1]);
+
+        let res = parse_pos("1,3");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![0..1, 2..3]);
+
+        let res = parse_pos("001,0003");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![0..1, 2..3]);
+
+        let res = parse_pos("1-3");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![0..3,]);
+
+        let res = parse_pos("0001-03");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![0..3,]);
+
+        let res = parse_pos("1,7,3-5");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![0..1, 6..7, 2..5,]);
+
+        let res = parse_pos("15,19-20");
+        assert!(res.is_ok());
+        assert_eq!(res.unwrap(), vec![14..15, 18..20,]);
+    }
+
+    #[test]
+    fn test_extract_chars() {
+        assert_eq!(extract_chars("", &[0..1]), "".to_string());
+        assert_eq!(extract_chars("ábc", &[0..1]), "á".to_string());
+        assert_eq!(extract_chars("ábc", &[0..1, 2..3]), "ác".to_string());
+        assert_eq!(extract_chars("ábc", &[0..3]), "ábc".to_string());
+        assert_eq!(extract_chars("ábc", &[2..3, 1..2]), "cb".to_string());
+        assert_eq!(
+            extract_chars("ábc", &[0..1, 1..2, 4..5]),
+            "áb".to_string()
+        );
+    }
+
+    #[test]
+    fn test_extract_bytes() {
+        assert_eq!(extract_bytes("ábc", &[0..1]), "�".to_string());
+        assert_eq!(extract_bytes("ábc", &[0..2]), "á".to_string());
+        assert_eq!(extract_bytes("ábc", &[0..3]), "áb".to_string());
+        assert_eq!(extract_bytes("ábc", &[0..4]), "ábc".to_string());
+        assert_eq!(extract_bytes("ábc", &[3..4, 2..3]), "cb".to_string());
+        assert_eq!(extract_bytes("ábc", &[0..2, 5..6]), "á".to_string());
+    }
+
+    #[test]
+    fn test_extract_fields() {
+        let rec = StringRecord::from(vec!["Captain", "Sham", "12345"]);
+        assert_eq!(extract_fields(&rec, &[0..1]), &["Captain"]);
+        assert_eq!(extract_fields(&rec, &[1..2]), &["Sham"]);
+        assert_eq!(
+            extract_fields(&rec, &[0..1, 2..3]),
+            &["Captain", "12345"]
+        );
+        assert_eq!(extract_fields(&rec, &[0..1, 3..4]), &["Captain"]);
+        assert_eq!(extract_fields(&rec, &[1..2, 0..1]), &["Sham", "Captain"]);
+    }
 }

@@ -1,1 +1,0 @@
-/Users/shinserizawa/school\ relations/3年/システムプログラミングI/rust_ws/rust-solutions/findr/target/debug/findr: /Users/shinserizawa/school\ relations/3年/システムプログラミングI/rust_ws/rust-solutions/findr/src/lib.rs /Users/shinserizawa/school\ relations/3年/システムプログラミングI/rust_ws/rust-solutions/findr/src/main.rs

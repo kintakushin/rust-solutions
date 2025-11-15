@@ -1,7 +1,0 @@
-/Users/shinserizawa/school relations/3年/システムプログラミングI/rust_ws/rust-solutions/findr/target/debug/deps/libatty-038bee7ad653fd5d.rmeta: /Users/shinserizawa/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/atty-0.2.14/src/lib.rs
-
-/Users/shinserizawa/school relations/3年/システムプログラミングI/rust_ws/rust-solutions/findr/target/debug/deps/libatty-038bee7ad653fd5d.rlib: /Users/shinserizawa/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/atty-0.2.14/src/lib.rs
-
-/Users/shinserizawa/school relations/3年/システムプログラミングI/rust_ws/rust-solutions/findr/target/debug/deps/atty-038bee7ad653fd5d.d: /Users/shinserizawa/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/atty-0.2.14/src/lib.rs
-
-/Users/shinserizawa/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/atty-0.2.14/src/lib.rs:

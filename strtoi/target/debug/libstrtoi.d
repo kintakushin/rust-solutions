@@ -1,1 +1,0 @@
-/Users/shinserizawa/school\ relations/3年/システムプログラミングI/rust_ws/rust-solutions/strtoi/target/debug/libstrtoi.rlib: /Users/shinserizawa/school\ relations/3年/システムプログラミングI/rust_ws/rust-solutions/strtoi/src/lib.rs
