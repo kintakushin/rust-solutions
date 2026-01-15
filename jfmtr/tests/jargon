@@ -1,0 +1,7 @@
+file: ファイル、
+directory: ディレクトリ、
+text: テキスト、
+binary: バイナリ。
+preorder traversal: 行きがけ順、
+inorder traversal: 通りがけ順、
+postorder traversal: 帰りがけ順。
